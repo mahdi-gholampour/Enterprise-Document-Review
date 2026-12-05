@@ -1,11 +1,11 @@
 {
   "decision": {
     "actor": "quality_reviewer",
-    "decided_at_utc": "2026-12-05T12:45:36.984966Z",
-    "id": "522b7f68-514d-4241-84b5-0220a03ee3e9",
+    "decided_at_utc": "2026-12-05T13:30:25.691710Z",
+    "id": "e04efe66-ec75-4109-a4f4-6f79b806b255",
     "reason": "Reviewed purchase order, grade and mass against the certificate."
   },
-  "document_id": "80466a15-497d-4186-b09b-7c5c2823f0d0",
+  "document_id": "d7062cc4-b33b-4462-9918-6e4ea9874666",
   "document_type": "steel_purchase_specification_certificate",
   "fields": {
     "grade": {
@@ -17,7 +17,7 @@
           196.0
         ],
         "coordinate_space": "displayed_cropbox_top_left_pdf_points",
-        "field_confirmation_id": "1d33005a-5e6c-4b85-a9b3-36ff87faa13a",
+        "field_confirmation_id": "e5675b2b-0ff4-4344-b0c1-cb8d449835e4",
         "image_sha256": "8b737dd52e60074ad26da5cd377d500f2ea69c3cc552651f4667aff5622f9d6c",
         "page_height_pt": 500.0,
         "page_number": 1,
@@ -37,7 +37,7 @@
           144.0
         ],
         "coordinate_space": "displayed_cropbox_top_left_pdf_points",
-        "field_confirmation_id": "ef0f1582-a525-46a0-80ed-c05f1b6a4f26",
+        "field_confirmation_id": "b002b26d-8d35-41e0-a3fb-71c0f8a9a670",
         "image_sha256": "8b737dd52e60074ad26da5cd377d500f2ea69c3cc552651f4667aff5622f9d6c",
         "page_height_pt": 500.0,
         "page_number": 1,
@@ -57,7 +57,7 @@
           319.0
         ],
         "coordinate_space": "displayed_cropbox_top_left_pdf_points",
-        "field_confirmation_id": "7384332c-203c-42fe-b305-302c01834838",
+        "field_confirmation_id": "d69f7676-6680-4680-ba68-436d2f6b5a41",
         "image_sha256": "8b737dd52e60074ad26da5cd377d500f2ea69c3cc552651f4667aff5622f9d6c",
         "page_height_pt": 500.0,
         "page_number": 1,
@@ -73,7 +73,7 @@
   "revision": 1,
   "schema_version": "approved_document.v1",
   "source": {
-    "manifest_sha256": "c965fd9734d4d81aa988cd7187fe6cca90966db5e33298aaa5b9dcf23ebd3647",
+    "manifest_sha256": "ea8f538fbbe120cf03f814106476616b218922eee2d2c14dba5920890267c47b",
     "pdf_sha256": "3b787bd48d5c71e6b7ae3011dd9ee410915fa78d9fa679ba2225a89e9bb45169",
     "router_document_id": "certificate",
     "router_run_id": "run-demo-native-0042",
