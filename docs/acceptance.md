@@ -1,0 +1,22 @@
+# Acceptance results
+
+Tested on 5 December 2026 from a clean Git worktree on Debian 13 Linux x86_64, CPython 3.12.14, SQLite 3.53.1 and uv 0.9.21. The Work-provided uv cache supplied the exact checked-in lock offline. Access to that preloaded cache was granted to the test command. The Chromium suite used the preinstalled Debian Chromium 156.0.8078.79 through `CHROMIUM_EXECUTABLE`. No package or browser downloads took place in the task shell. The CI target is Ubuntu 24.04 with the Playwright-managed browser.
+
+`uv run --no-sync pytest -q --durations=6` passed **95 tests** in 35.32 seconds. That includes 91 regression checks and four Chromium checks. The CLI smoke test initialized and reused a store, imported both checked-in inputs and reported the expected statuses. Regeneration matched the checked-in fixture bytes. The browser checks observed no external requests.
+
+| ID | Observed outcome |
+|---|---|
+| A | Successful intake created revision 1 in `REVIEW_REQUIRED`. Reopened store preserved the original PDF, packet, Manifest, raw PNG, prepared raster and hashes. All three confirmations were required. |
+| B | Duplicate basename entries stayed distinct by ID and PDF bytes. The rotated fixture selected the intended SHA and rendered `[65,50,195,100]` to `[130,100,390,200]` in image pixels at both viewports. Duplicate IDs/references, wrong image hashes, invalid numeric tokens, nonfinite JSON and invalid geometry returned 422 without writes. A compatible unrelated raster passed after its hash was declared. The UI stated image authenticity was unverified and exposed the authenticated original PDF. |
+| C | Missing value/evidence, unsupported unit, grouped duplicate values, conflicting proposals and uncertain regions displayed specific reasons. Invalid source evidence left no writes. The uncertain Text/Table source was confirmable with correct evidence and explicit visual attestation. |
+| D | Operator changed the observed `1.250 kg` to printed `1.250 tonne`. Quality approved a stored JSON record with `PO-2026-0042`, `TH550` and `1250.000 kg`. The raw proposal remained visible. |
+| E | Matching-digest corrupt PDF, partial document and a selected non-OK page became read-only processing failures. The 64-zero, absent, malformed and mismatched PDF digests and malformed Manifest returned 422 with no intake artifacts or events. An OK selection in a partial aggregate run entered review. |
+| F | Reopen reset confirmations and returned 409 for current. Historical v1 bytes and strong ETag stayed identical after restart and v2 approval. Revision 2 used different confirmation and decision IDs and exported the same confirmed mass. |
+| G | Exact intake and normalized action replays returned original receipts after later changes. Key/content conflicts and stale generations returned 409. Two actions racing on a generation committed one mutation. Injected intake, confirmation, approval and reopen failures rolled back fully and successful retries persisted. |
+| H | Unauthorized reads returned 401. Wrong-role and missing-CSRF requests returned 403. Executable-looking input was escaped. Authenticated downloads used attachment responses and verified digests. |
+| I | Chromium at 1440 × 900 and 390 × 844 completed multipart import, visual correction, approval and download, blocked export and reopen. Keyboard focus reached the evidence, the overlay aligned and the page stayed within each viewport width. |
+| J | Work's independent Router audit is pending. The [procedure](architecture.md#independent-work-interoperability) defines the pinned source, reproductions, provenance checks and controls. These results exercise the synthetic contract. |
+
+The 30-packet run covered ten native, ten scanned and ten rotated layouts. It checked 26 approvals, two matching-digest corrupt PDFs and two partial cases. It compared independent authored values, pixel rectangles and blocked reasons. The mass check independently moved three decimal places from tonne to kg. This run took 2.75 seconds in the suite above.
+
+Poppler 25.03.0 rendered each available PDF CropBox to 1300 × 1000. The native, scanned and rotated PDF renders were visually compared with their independently drawn supplied PNGs. The scanned PDF carried one raster and extractable hidden text. The rotated PDF kept nonzero CropBox offsets and rotation 90° in the raw PDF while its landmarks remained upright in the supplied image. The [screenshots and export sample](evidence/README.md) identify their source tree and fixtures.
