@@ -1,0 +1,83 @@
+{
+  "decision": {
+    "actor": "quality_reviewer",
+    "decided_at_utc": "2026-12-05T19:23:27.862104Z",
+    "id": "20c8242b-0d0d-40be-87e5-7d4b59418e04",
+    "reason": "Reviewed purchase order, grade and mass against the certificate."
+  },
+  "document_id": "97473cab-b425-47a3-973c-9502780c620c",
+  "document_type": "steel_purchase_specification_certificate",
+  "fields": {
+    "grade": {
+      "evidence": {
+        "bbox": [
+          45.0,
+          151.0,
+          235.0,
+          196.0
+        ],
+        "coordinate_space": "displayed_cropbox_top_left_pdf_points",
+        "field_confirmation_id": "96b1bbd9-803b-492b-bee5-a5abdf317f2b",
+        "image_sha256": "8b737dd52e60074ad26da5cd377d500f2ea69c3cc552651f4667aff5622f9d6c",
+        "page_height_pt": 500.0,
+        "page_number": 1,
+        "page_width_pt": 650.0,
+        "region_class": "Text",
+        "region_id": "grade"
+      },
+      "unit": null,
+      "value": "TH550"
+    },
+    "purchase_order_id": {
+      "evidence": {
+        "bbox": [
+          45.0,
+          99.0,
+          235.0,
+          144.0
+        ],
+        "coordinate_space": "displayed_cropbox_top_left_pdf_points",
+        "field_confirmation_id": "b860f05f-628d-4e32-9d4a-87e9e7ad579d",
+        "image_sha256": "8b737dd52e60074ad26da5cd377d500f2ea69c3cc552651f4667aff5622f9d6c",
+        "page_height_pt": 500.0,
+        "page_number": 1,
+        "page_width_pt": 650.0,
+        "region_class": "Text",
+        "region_id": "po"
+      },
+      "unit": null,
+      "value": "PO-2026-0042"
+    },
+    "quantity": {
+      "evidence": {
+        "bbox": [
+          45.0,
+          236.0,
+          605.0,
+          319.0
+        ],
+        "coordinate_space": "displayed_cropbox_top_left_pdf_points",
+        "field_confirmation_id": "1c0e86d4-3eb5-4062-bbeb-a2f5c85c8a76",
+        "image_sha256": "8b737dd52e60074ad26da5cd377d500f2ea69c3cc552651f4667aff5622f9d6c",
+        "page_height_pt": 500.0,
+        "page_number": 1,
+        "page_width_pt": 650.0,
+        "region_class": "Table",
+        "region_id": "mass"
+      },
+      "unit": "kg",
+      "value": "1250.000"
+    }
+  },
+  "mode": "synthetic_demo",
+  "revision": 1,
+  "schema_version": "approved_document.v1",
+  "source": {
+    "manifest_sha256": "ea8f538fbbe120cf03f814106476616b218922eee2d2c14dba5920890267c47b",
+    "pdf_sha256": "3b787bd48d5c71e6b7ae3011dd9ee410915fa78d9fa679ba2225a89e9bb45169",
+    "router_document_id": "certificate",
+    "router_run_id": "run-demo-native-0042",
+    "router_schema_version": "1.0",
+    "router_software_version": "7.4.0"
+  }
+}

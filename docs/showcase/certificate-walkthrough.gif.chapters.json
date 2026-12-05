@@ -1,0 +1,38 @@
+[
+  {
+    "still": "review-required.webp",
+    "title": "Review the purchase certificate",
+    "caption": "Synthetic PO-2026-0042 is imported and needs three human confirmations.",
+    "seconds": 4
+  },
+  {
+    "still": "selected-mass-evidence.webp",
+    "title": "Select the mass table on page 1",
+    "caption": "The highlighted printed table shows 1.250 tonne.",
+    "seconds": 4
+  },
+  {
+    "still": "human-unit-correction.webp",
+    "title": "Correct the proposed unit",
+    "caption": "The purchase operator changes kg to tonne and records the reason.",
+    "seconds": 5
+  },
+  {
+    "still": "ready-for-quality.webp",
+    "title": "Hand off for independent quality review",
+    "caption": "The normalized result is 1250.000 kg after human confirmation.",
+    "seconds": 4
+  },
+  {
+    "still": "quality-decision.webp",
+    "title": "Quality reviewer confirms the handoff",
+    "caption": "A separate local role signs off on the three reviewed fields.",
+    "seconds": 4
+  },
+  {
+    "still": "approved-json-ready.webp",
+    "title": "Download approved JSON v1",
+    "caption": "PO-2026-0042 / TH550 / 1250.000 kg. The JSON is linked below the replay.",
+    "seconds": 5
+  }
+]
