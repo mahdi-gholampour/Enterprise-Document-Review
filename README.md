@@ -1,16 +1,49 @@
 # Enterprise Document Review
 
-A local reviewer for steel purchase specification certificates. A purchase operator verifies the purchase order ID, grade and mass against page evidence. A quality reviewer makes the handoff decision and can download the approved JSON. The identifiers and mass rules are demo data rules. The workflow qualifies fields for handoff. Product conformity, plant deployment, recognition accuracy and ERP validation are outside its scope.
+Review a steel purchase certificate before handing its fields to another system. A purchase operator checks the document against highlighted page evidence, confirms or corrects the proposed values, and sends the record to a separate quality reviewer. The reviewer releases a versioned JSON handoff only after a recorded decision.
 
-[Application and contracts](docs/architecture.md) · [Acceptance results](docs/acceptance.md) · [Evidence and export sample](docs/evidence/README.md) · [Dependency and asset inventory](docs/inventory.md)
+[Watch the 26-second review](#from-page-evidence-to-approved-json) · [Approved JSON](docs/showcase/approved_document.v1.json) · [Blocked example](#when-delivery-is-blocked) · [Structural Router research](#structural-router-research)
+
+**The table says 1.250 tonne.** For synthetic purchase order **PO-2026-0042**, the human operator corrects the proposed **1.250 kg**. Quality then approves **TH550 · 1250.000 kg** for delivery.
+
+![Quality approval and download action for PO-2026-0042, with the printed mass table highlighted](docs/showcase/approved-json-ready.webp)
+
+*The still and [linked approved JSON](docs/showcase/approved_document.v1.json) come from the same Work/Codex desktop execution at `3b35e41`.* [Fresh mobile approval](docs/showcase/approved-json-ready-mobile.webp) · [Earlier review evidence at `693097d`](docs/evidence/README.md)
+
+## From page evidence to approved JSON
+
+![Actual browser states show a reviewer selecting the mass table, correcting the proposed unit, obtaining independent quality approval and downloading JSON](docs/showcase/certificate-walkthrough.gif)
+
+1. Open the [success fixture](fixtures/success/), see the [pending review](docs/showcase/review-required.webp), and select the [mass table on page 1](docs/showcase/selected-mass-evidence.webp).
+2. [Correct the unit and attest to the source](docs/showcase/human-unit-correction.webp). Confirm the order and grade from the same PDF. The original observation remains visible.
+3. Inspect the confirmed fields [ready for Quality](docs/showcase/ready-for-quality.webp) ([mobile](docs/showcase/ready-for-quality-mobile.webp)). [Review the handoff as Quality](docs/showcase/quality-decision.webp), record a reason, and [download approved JSON v1](docs/showcase/approved_document.v1.json). The file links the mass to region `mass` and the page evidence.
+
+*The replay and downloaded file come from a fresh run of public commit `3b35e41`. This is a staged, traceable human review. See [execution and fixture hashes](docs/showcase/execution.json) and [the six replay captions](docs/showcase/certificate-walkthrough.gif.chapters.json).*
+
+## When delivery is blocked
+
+A [different synthetic fixture](fixtures/blocked/) contains a deliberately truncated PDF. The record remains read-only and the current export is withheld. The fresh [desktop failure](docs/showcase/blocked-document.webp) and [mobile failure](docs/showcase/blocked-document-mobile.webp) show that boundary. The [earlier recorded gallery](docs/evidence/README.md) and [acceptance results](docs/acceptance.md) retain their separate provenance.
+
+## Structural Router research
+
+![Cropped output of the public CPU structural research release, with separate boxes for the caption and table region](docs/showcase/router-overlay.webp)
+
+*Existing synthetic Router output. The boxes show routing regions and page geometry. The human-reviewed values above come from a different fixture and are confirmed in the review application.*
+
+[View the synthetic table and caption overlay](docs/showcase/router-overlay.webp) · [Full source image](https://github.com/mahdi-gholampour/mahdi-gholampour/blob/49a5eab1eeb2d3812a5f9d68daf0a0ebad1829e4/portfolio/evidence/router-table-overlay.png) · [Read the 7.4.0 release notes](https://github.com/mahdi-gholampour/Enterprise-Document-Review/releases/tag/router-structural-v7.4.0) · [Download the structural archive](https://github.com/mahdi-gholampour/Enterprise-Document-Review/releases/download/router-structural-v7.4.0/pdf-router-structural-7.4.0-55f7be2.tar.gz)
+
+The CPU research snapshot generates structural routing and page-region geometry for inspection. The demo above uses checked-in contract fixtures. People transcribe and confirm the fields. The separate [independent Router interoperability holdout](docs/acceptance.md#real-router-interoperability) uses **PO-2026-0097 · 2375.000 kg** and its own evidence. The two examples represent different runs. Neither establishes OCR accuracy or automated value extraction.
+
+[Application and contracts](docs/architecture.md) · [Acceptance](docs/acceptance.md) · [Dependency and asset inventory](docs/inventory.md)
+
+**Project scope.** An AI-assisted public portfolio application using fictional certificates and roles. Mohammad Mahdi Gholampour’s earlier institute work included designing and evaluating PDF structure analysis and routing. The review application is a later AI-assisted portfolio product. Work/Codex ran the browser checks and recorded the walkthrough. The [application dependency inventory](docs/inventory.md) and [Router archive and notices](https://github.com/mahdi-gholampour/Enterprise-Document-Review/releases/tag/router-structural-v7.4.0) document their separate provenance. Document field approval covers a handoff. Product conformity, plant deployment and ERP validation are outside the demonstrated scope.
 
 ## Run locally
 
-The independently verified setup uses Linux x86_64 with glibc 2.28 or later, CPython 3.12, uv 0.9.21 and Chromium. The locked Pillow 13.0.0 x86-64 wheel has manylinux glibc 2.27 and 2.28 tags. Other native platforms were outside the release verification. Work provisions uv and its package cache before a network-isolated task. Exports from that setup shell need to be set again in the task shell.
+The release was independently verified on Linux x86_64 with glibc 2.28 or later, CPython 3.12, uv 0.9.21 and Chromium. Install uv on PATH before running setup. For an offline setup, prepare the dependency cache first.
 
 ```bash
 export TZ=UTC PYTHONUTF8=1 UV_PYTHON_DOWNLOADS=never
-export PATH="$HOME/.local/share/hire-document-review-tools/uv-0.9.21/bin:$PATH"
 
 # Connected setup or CI with the checked-in lock
 bash scripts/setup.sh

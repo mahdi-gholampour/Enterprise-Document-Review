@@ -1,0 +1,51 @@
+{
+  "browser": "159.0.8154.6",
+  "runs": [
+    {
+      "width": 1280,
+      "checks": [
+        "public packet and evidence import",
+        "unreviewed export withheld",
+        "mass region selected",
+        "human corrected kg to tonne",
+        "1250.000 kg and PO + grade verified",
+        "separate quality role approved",
+        "download equals current bytes",
+        "blocked fixture export HTTP 409"
+      ],
+      "export_sha256": "00dde3e751afe5957ad438210d4f74d31d2b63263b963f7154bf8423776c0b33",
+      "fixture_file_sha256": {
+        "fixtures/success/page_1.png": "8b737dd52e60074ad26da5cd377d500f2ea69c3cc552651f4667aff5622f9d6c",
+        "fixtures/success/source.pdf": "3b787bd48d5c71e6b7ae3011dd9ee410915fa78d9fa679ba2225a89e9bb45169",
+        "fixtures/success/manifest.json": "ea8f538fbbe120cf03f814106476616b218922eee2d2c14dba5920890267c47b",
+        "fixtures/success/packet.json": "5395952dfb4109da006c4c456c586b0eda0dd7101833e2af8355b4989314f5d5",
+        "fixtures/blocked/source.pdf": "101321745ffb7eb043b3d1921a5d0354eed1cf42f0c69ea2d2edd5d48e3804f4",
+        "fixtures/blocked/manifest.json": "fb94be4880f7e7af767f961a84aec6c3f735c62931b3fee761acf707a379230d",
+        "fixtures/blocked/packet.json": "73a37c02b03dbaec55cf5812bb41525731a4419714d6c66c18677b15568bb8dd"
+      }
+    },
+    {
+      "width": 390,
+      "checks": [
+        "public packet and evidence import",
+        "unreviewed export withheld",
+        "mass region selected",
+        "human corrected kg to tonne",
+        "1250.000 kg and PO + grade verified",
+        "separate quality role approved",
+        "download equals current bytes",
+        "blocked fixture export HTTP 409"
+      ],
+      "export_sha256": "b5acccfdd555c4c4b9809ad2c27be61f6c8ceeeb87e4674f8489a793364a48ac",
+      "fixture_file_sha256": {
+        "fixtures/success/page_1.png": "8b737dd52e60074ad26da5cd377d500f2ea69c3cc552651f4667aff5622f9d6c",
+        "fixtures/success/source.pdf": "3b787bd48d5c71e6b7ae3011dd9ee410915fa78d9fa679ba2225a89e9bb45169",
+        "fixtures/success/manifest.json": "ea8f538fbbe120cf03f814106476616b218922eee2d2c14dba5920890267c47b",
+        "fixtures/success/packet.json": "5395952dfb4109da006c4c456c586b0eda0dd7101833e2af8355b4989314f5d5",
+        "fixtures/blocked/source.pdf": "101321745ffb7eb043b3d1921a5d0354eed1cf42f0c69ea2d2edd5d48e3804f4",
+        "fixtures/blocked/manifest.json": "fb94be4880f7e7af767f961a84aec6c3f735c62931b3fee761acf707a379230d",
+        "fixtures/blocked/packet.json": "73a37c02b03dbaec55cf5812bb41525731a4419714d6c66c18677b15568bb8dd"
+      }
+    }
+  ]
+}
