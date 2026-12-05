@@ -1,0 +1,9 @@
+{
+  "manifest_sha256": "fb94be4880f7e7af767f961a84aec6c3f735c62931b3fee761acf707a379230d",
+  "mode": "synthetic_demo",
+  "observations": [],
+  "packet_id": "demo-native-0043-corrupt",
+  "page_images": [],
+  "router_document_id": "certificate",
+  "schema_version": "review_packet.v1"
+}

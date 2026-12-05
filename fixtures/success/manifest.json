@@ -1,0 +1,99 @@
+{
+  "created_at_utc": "2026-01-01T00:00:00Z",
+  "documents": [
+    {
+      "extraction_authorized": true,
+      "file_name": "steel-certificate.pdf",
+      "id": "certificate",
+      "page_count": 1,
+      "pages": [
+        {
+          "content_type": "mixed",
+          "coordinate_space": "displayed_cropbox_top_left_pdf_points",
+          "extraction_region_ids": [
+            "po",
+            "grade",
+            "mass"
+          ],
+          "height_pt": 500,
+          "page_index": 0,
+          "page_number": 1,
+          "regions": [
+            {
+              "bbox": [
+                45,
+                99,
+                235,
+                144
+              ],
+              "cells": null,
+              "class": "Text",
+              "decision_reason": "Synthetic layout region.",
+              "extraction_authorized": true,
+              "id": "po",
+              "region_status": "accepted",
+              "route": "native_text_extraction"
+            },
+            {
+              "bbox": [
+                45,
+                151,
+                235,
+                196
+              ],
+              "cells": null,
+              "class": "Text",
+              "decision_reason": "Synthetic layout region.",
+              "extraction_authorized": true,
+              "id": "grade",
+              "region_status": "accepted",
+              "route": "native_text_extraction"
+            },
+            {
+              "bbox": [
+                45,
+                236,
+                605,
+                319
+              ],
+              "cells": [],
+              "class": "Table",
+              "decision_reason": "Synthetic layout region.",
+              "extraction_authorized": true,
+              "id": "mass",
+              "region_status": "accepted",
+              "route": "table_extraction"
+            },
+            {
+              "bbox": [
+                45,
+                372,
+                605,
+                421
+              ],
+              "class": "Decoration",
+              "extraction_authorized": false,
+              "id": "art",
+              "region_status": "rejected",
+              "route": "skip_non_target"
+            }
+          ],
+          "rotation": 0,
+          "routing_strategy": "table_extraction",
+          "source_type": "native",
+          "status": "ok",
+          "text_layer_status": "usable",
+          "width_pt": 650
+        }
+      ],
+      "sha256": "3b787bd48d5c71e6b7ae3011dd9ee410915fa78d9fa679ba2225a89e9bb45169",
+      "source_type": "native",
+      "status": "ok"
+    }
+  ],
+  "run_id": "run-demo-native-0042",
+  "schema_version": "1.0",
+  "software_version": "7.4.0",
+  "status": "ok",
+  "synthetic_fixture": true
+}

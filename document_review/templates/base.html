@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Document Review{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='review.css') }}">
+  <script defer src="{{ url_for('static', filename='review.js') }}"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="{{ url_for('queue') if session.get('actor') else url_for('login') }}">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        Document Review
+      </a>
+      {% if session.get('actor') %}
+      <div class="session">
+        <span>{{ "Purchase operator" if session.actor == operator else "Quality reviewer" }}</span>
+        <form action="{{ url_for('logout') }}" method="post">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <button class="quiet" type="submit">Sign out</button>
+        </form>
+      </div>
+      {% else %}
+      <a class="session-link" href="{{ url_for('login') }}">Sign in</a>
+      {% endif %}
+    </div>
+  </header>
+  <main id="main" class="{% block main_class %}{% endblock %}">{% block body %}{% endblock %}</main>
+</body>
+</html>

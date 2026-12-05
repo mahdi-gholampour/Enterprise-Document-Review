@@ -1,0 +1,12 @@
+.venv/
+.instance/
+work/
+__pycache__/
+.pytest_cache/
+playwright-report/
+test-results/
+*.sqlite*
+*.db
+*.db-wal
+*.db-shm
+session.key
