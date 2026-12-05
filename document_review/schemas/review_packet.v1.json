@@ -1,0 +1,175 @@
+{
+  "$defs": {
+    "Observation": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "enum": [
+            "purchase_order_id",
+            "grade",
+            "quantity"
+          ],
+          "title": "Field",
+          "type": "string"
+        },
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "page_number": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer",
+              "x-json-token": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Page Number"
+        },
+        "raw_unit": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Raw Unit"
+        },
+        "raw_value": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Raw Value"
+        },
+        "region_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Region Id"
+        }
+      },
+      "required": [
+        "id",
+        "field",
+        "raw_value",
+        "raw_unit",
+        "page_number",
+        "region_id"
+      ],
+      "title": "Observation",
+      "type": "object"
+    },
+    "PageImage": {
+      "additionalProperties": false,
+      "properties": {
+        "page_number": {
+          "exclusiveMinimum": 0,
+          "title": "Page Number",
+          "type": "integer",
+          "x-json-token": "integer"
+        },
+        "png_sha256": {
+          "maxLength": 64,
+          "minLength": 64,
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Png Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "page_number",
+        "png_sha256"
+      ],
+      "title": "PageImage",
+      "type": "object"
+    }
+  },
+  "$id": "./review_packet.v1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Manifest, PDF and supplied PNGs are verified against their declared digests. The supplier provides a raster from the same PDF bytes, zero-based page index and displayed CropBox. Hash checks identify the supplied and served byte sequences. The reviewer checks the visible evidence and can inspect the original PDF attachment. Image authenticity is unverified. The independent Work audit compares the PDF, unmodified Manifest, raster and overlay.",
+  "properties": {
+    "manifest_sha256": {
+      "maxLength": 64,
+      "minLength": 64,
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Manifest Sha256",
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "synthetic_demo",
+        "operator_supplied"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "observations": {
+      "items": {
+        "$ref": "#/$defs/Observation"
+      },
+      "maxItems": 30,
+      "title": "Observations",
+      "type": "array"
+    },
+    "packet_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+      "title": "Packet Id",
+      "type": "string"
+    },
+    "page_images": {
+      "items": {
+        "$ref": "#/$defs/PageImage"
+      },
+      "maxItems": 3,
+      "title": "Page Images",
+      "type": "array"
+    },
+    "router_document_id": {
+      "minLength": 1,
+      "title": "Router Document Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "review_packet.v1",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "packet_id",
+    "mode",
+    "router_document_id",
+    "manifest_sha256",
+    "page_images",
+    "observations"
+  ],
+  "title": "ReviewPacket",
+  "type": "object"
+}

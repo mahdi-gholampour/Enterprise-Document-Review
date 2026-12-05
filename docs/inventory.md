@@ -1,0 +1,45 @@
+# Dependencies, synthetic data and assets
+
+The Linux x86_64 and Python 3.12 wheel and source artifact URLs and hashes are in [uv.lock](../uv.lock). Versioned PyPI links below point to the distributions. License names reflect the installed distribution metadata or bundled notices. Installed runtime and development distributions, browser binaries, and system packages are acquired separately from the project. Preserve the relevant upstream notices if redistributing those artifacts.
+
+| Distribution | Version | License and notice | Use |
+|---|---|---|---|
+| [Flask](https://pypi.org/project/Flask/3.1.2/) | 3.1.2 | BSD-3-Clause, `LICENSE.txt` | HTTP and sessions |
+| [Pydantic](https://pypi.org/project/pydantic/2.12.5/) | 2.12.5 | MIT, `LICENSE` | Contract validation and schemas |
+| [Pillow](https://pypi.org/project/Pillow/13.0.0/#files) | 13.0.0 | MIT-CMU per wheel metadata, with Pillow and bundled third-party notices in `pillow-13.0.0.dist-info/licenses/LICENSE` | Runtime PNG decode and serve, development fixture draw |
+| [Werkzeug](https://pypi.org/project/Werkzeug/3.1.9/) | 3.1.9 | BSD-3-Clause, `LICENSE.txt` | Flask HTTP and password hashing |
+| [Jinja2](https://pypi.org/project/Jinja2/3.1.6/) | 3.1.6 | BSD-3-Clause, `LICENSE.txt` | Flask templates |
+| [MarkupSafe](https://pypi.org/project/MarkupSafe/3.0.4/) | 3.0.4 | BSD-3-Clause, `LICENSE.txt` | Template escaping |
+| [Click](https://pypi.org/project/click/8.5.1/) | 8.5.1 | BSD-3-Clause, `LICENSE.txt` | Flask dependency |
+| [itsdangerous](https://pypi.org/project/itsdangerous/2.2.0/) | 2.2.0 | BSD-3-Clause, `LICENSE.txt` | Flask cookie signatures |
+| [Blinker](https://pypi.org/project/blinker/1.9.0/) | 1.9.0 | MIT, `LICENSE.txt` | Flask signals |
+| [annotated-types](https://pypi.org/project/annotated-types/0.8.0/) | 0.8.0 | MIT, `LICENSE` | Pydantic type constraints |
+| [pydantic-core](https://pypi.org/project/pydantic-core/2.41.5/) | 2.41.5 | MIT, `LICENSE` | Pydantic validation |
+| [typing-extensions](https://pypi.org/project/typing-extensions/4.16.0/) | 4.16.0 | PSF-2.0, `LICENSE` | Pydantic/Playwright typing |
+| [typing-inspection](https://pypi.org/project/typing-inspection/0.4.5/) | 0.4.5 | MIT, `LICENSE` | Pydantic type inspection |
+| [ReportLab](https://pypi.org/project/reportlab/4.5.1/) | 4.5.1 | BSD-3-Clause, `LICENSE` and bundled font notices | Development PDF fixture generation |
+| [charset-normalizer](https://pypi.org/project/charset-normalizer/3.5.3/) | 3.5.3 | MIT, `LICENSE` | ReportLab dependency |
+| [pytest](https://pypi.org/project/pytest/8.4.2/) | 8.4.2 | MIT, `LICENSE` and `AUTHORS` | Development test runner |
+| [iniconfig](https://pypi.org/project/iniconfig/2.3.1/) | 2.3.1 | MIT, `LICENSE` | pytest config |
+| [packaging](https://pypi.org/project/packaging/26.4/) | 26.4 | Apache-2.0 OR BSD-2-Clause, `LICENSE`, `LICENSE.APACHE`, `LICENSE.BSD` | pytest dependency |
+| [pluggy](https://pypi.org/project/pluggy/1.7.0/) | 1.7.0 | MIT, `LICENSE` | pytest plugins |
+| [Pygments](https://pypi.org/project/Pygments/2.21.0/) | 2.21.0 | BSD-2-Clause, `LICENSE` and `AUTHORS` | pytest output |
+| [Playwright](https://pypi.org/project/playwright/1.56.0/) | 1.56.0 | Apache-2.0, `LICENSE` and bundled driver notices | Chromium UI tests |
+| [greenlet](https://pypi.org/project/greenlet/3.5.6/) | 3.5.6 | MIT AND PSF-2.0, `LICENSE`, `LICENSE.PSF` | Playwright dependency |
+| [pyee](https://pypi.org/project/pyee/13.0.1/) | 13.0.1 | MIT, `LICENSE` | Playwright events |
+
+| Tool or asset | Version and use | Source and notice |
+|---|---|---|
+| Python and stdlib | 3.12.14 locally, Python 3.12 in CI | [PSF license and notices](https://docs.python.org/3.12/license.html) |
+| SQLite | 3.53.1 in the local Python runtime, stdlib driver | [SQLite public domain dedication](https://sqlite.org/copyright.html) |
+| uv | 0.9.21, lock and environment | [uv license and notices](https://github.com/astral-sh/uv/tree/0.9.21), Apache-2.0 OR MIT |
+| Chromium | Debian 156.0.8078.79 locally, Playwright revision 1194 with 141.0.7390.37 in CI | [Chromium source and credits](https://www.chromium.org/developers/how-tos/get-the-code/), BSD-style and third-party notices, Debian package copyright file and Chromium credits |
+| Poppler | 25.03.0 locally, independent visual check only | [Poppler](https://poppler.freedesktop.org/), GPL-2.0-or-later and bundled notices |
+| Checkout action | v4.2.2, commit `11bd71901bbe5b1630ceea73d27597364c9af683` | MIT, [official tag ref](https://api.github.com/repos/actions/checkout/git/ref/tags/v4.2.2) |
+| Setup Python action | v5.6.0, commit `a26af69be951a213d495a4c3e4e4022e16d87065` | MIT, [official tag ref](https://api.github.com/repos/actions/setup-python/git/ref/tags/v5.6.0) |
+| Vera regular and bold | Bitstream Vera 1.10, embedded PDF subsets and PNG lettering | Bundled unmodified fonts from ReportLab 4.5.1, [Bitstream Vera notice](notices/bitstream-vera.txt) |
+| Certificates, drawings, values and synthetic Manifest/packet | v1, original fiction generated by [scripts/fixtures.py](../scripts/fixtures.py) | Fictional supplier and certificate details. Checked-in synthetic success and blocked inputs and their derived evidence. Rights and application licensing for Work to record. |
+| Reviewer interface and evidence screenshots | v1, local templates and system fonts, original drawn mark | Candidate execution in Chromium with the original synthetic fixtures. No fetched images, font files, browser profile or customer inputs in the app. |
+| Approved sample | `approved_document.v1`, one synthetic approval | App-generated approved JSON from the successful browser flow. Provenance is documented alongside the evidence. |
+
+The font notice covers the embedded fixture fonts. The application and Router have separate rights decisions. Work owns the documented rights grant and any subsequent publication decision.

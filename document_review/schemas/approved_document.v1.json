@@ -1,0 +1,323 @@
+{
+  "$defs": {
+    "ApprovedFields": {
+      "additionalProperties": false,
+      "properties": {
+        "grade": {
+          "$ref": "#/$defs/ApprovedGrade"
+        },
+        "purchase_order_id": {
+          "$ref": "#/$defs/ApprovedPurchaseOrder"
+        },
+        "quantity": {
+          "$ref": "#/$defs/ApprovedQuantity"
+        }
+      },
+      "required": [
+        "purchase_order_id",
+        "grade",
+        "quantity"
+      ],
+      "title": "ApprovedFields",
+      "type": "object"
+    },
+    "ApprovedGrade": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "null"
+        },
+        "value": {
+          "maxLength": 16,
+          "minLength": 1,
+          "pattern": "^[A-Z0-9][A-Z0-9-]{0,15}$",
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "unit",
+        "evidence"
+      ],
+      "title": "ApprovedGrade",
+      "type": "object"
+    },
+    "ApprovedPurchaseOrder": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "null"
+        },
+        "value": {
+          "maxLength": 12,
+          "minLength": 12,
+          "pattern": "^PO-[0-9]{4}-[0-9]{4}$",
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "unit",
+        "evidence"
+      ],
+      "title": "ApprovedPurchaseOrder",
+      "type": "object"
+    },
+    "ApprovedQuantity": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "unit": {
+          "const": "kg",
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "not": {
+            "pattern": "[^0-9.]"
+          },
+          "pattern": "^(?:[1-9][0-9]{0,8}\\.[0-9]{3}|0\\.(?:[1-9][0-9]{2}|0[1-9][0-9]|00[1-9]))$",
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "unit",
+        "evidence"
+      ],
+      "title": "ApprovedQuantity",
+      "type": "object"
+    },
+    "ApprovedSource": {
+      "additionalProperties": false,
+      "properties": {
+        "manifest_sha256": {
+          "maxLength": 64,
+          "minLength": 64,
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Manifest Sha256",
+          "type": "string"
+        },
+        "pdf_sha256": {
+          "maxLength": 64,
+          "minLength": 64,
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Pdf Sha256",
+          "type": "string"
+        },
+        "router_document_id": {
+          "minLength": 1,
+          "title": "Router Document Id",
+          "type": "string"
+        },
+        "router_run_id": {
+          "minLength": 1,
+          "title": "Router Run Id",
+          "type": "string"
+        },
+        "router_schema_version": {
+          "const": "1.0",
+          "title": "Router Schema Version",
+          "type": "string"
+        },
+        "router_software_version": {
+          "minLength": 1,
+          "title": "Router Software Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pdf_sha256",
+        "manifest_sha256",
+        "router_run_id",
+        "router_document_id",
+        "router_schema_version",
+        "router_software_version"
+      ],
+      "title": "ApprovedSource",
+      "type": "object"
+    },
+    "Decision": {
+      "additionalProperties": false,
+      "properties": {
+        "actor": {
+          "const": "quality_reviewer",
+          "title": "Actor",
+          "type": "string"
+        },
+        "decided_at_utc": {
+          "format": "date-time",
+          "title": "Decided At Utc",
+          "type": "string"
+        },
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 240,
+          "minLength": 5,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "actor",
+        "reason",
+        "decided_at_utc"
+      ],
+      "title": "Decision",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "bbox": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "title": "Bbox",
+          "type": "array"
+        },
+        "coordinate_space": {
+          "const": "displayed_cropbox_top_left_pdf_points",
+          "title": "Coordinate Space",
+          "type": "string"
+        },
+        "field_confirmation_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+          "title": "Field Confirmation Id",
+          "type": "string"
+        },
+        "image_sha256": {
+          "maxLength": 64,
+          "minLength": 64,
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Image Sha256",
+          "type": "string"
+        },
+        "page_height_pt": {
+          "exclusiveMinimum": 0,
+          "maximum": 2000,
+          "title": "Page Height Pt",
+          "type": "number"
+        },
+        "page_number": {
+          "exclusiveMinimum": 0,
+          "title": "Page Number",
+          "type": "integer",
+          "x-json-token": "integer"
+        },
+        "page_width_pt": {
+          "exclusiveMinimum": 0,
+          "maximum": 2000,
+          "title": "Page Width Pt",
+          "type": "number"
+        },
+        "region_class": {
+          "enum": [
+            "Text",
+            "Table"
+          ],
+          "title": "Region Class",
+          "type": "string"
+        },
+        "region_id": {
+          "minLength": 1,
+          "title": "Region Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "page_number",
+        "region_id",
+        "region_class",
+        "bbox",
+        "coordinate_space",
+        "page_width_pt",
+        "page_height_pt",
+        "image_sha256",
+        "field_confirmation_id"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    }
+  },
+  "$id": "./approved_document.v1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Each confirmation records manual visual review. image_sha256 identifies the raw PNG. The supplier provides a raster from the same PDF bytes, zero-based page index and displayed CropBox. Hash checks identify the supplied and served byte sequences. The reviewer checks the visible evidence and can inspect the original PDF attachment. Image authenticity is unverified. The independent Work audit compares the PDF, unmodified Manifest, raster and overlay.",
+  "properties": {
+    "decision": {
+      "$ref": "#/$defs/Decision"
+    },
+    "document_id": {
+      "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$",
+      "title": "Document Id",
+      "type": "string"
+    },
+    "document_type": {
+      "const": "steel_purchase_specification_certificate",
+      "title": "Document Type",
+      "type": "string"
+    },
+    "fields": {
+      "$ref": "#/$defs/ApprovedFields"
+    },
+    "mode": {
+      "enum": [
+        "synthetic_demo",
+        "operator_supplied"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "revision": {
+      "exclusiveMinimum": 0,
+      "title": "Revision",
+      "type": "integer",
+      "x-json-token": "integer"
+    },
+    "schema_version": {
+      "const": "approved_document.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/ApprovedSource"
+    }
+  },
+  "required": [
+    "schema_version",
+    "document_id",
+    "revision",
+    "mode",
+    "document_type",
+    "source",
+    "decision",
+    "fields"
+  ],
+  "title": "ApprovedDocument",
+  "type": "object"
+}

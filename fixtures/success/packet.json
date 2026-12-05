@@ -1,0 +1,39 @@
+{
+  "manifest_sha256": "ea8f538fbbe120cf03f814106476616b218922eee2d2c14dba5920890267c47b",
+  "mode": "synthetic_demo",
+  "observations": [
+    {
+      "field": "purchase_order_id",
+      "id": "po",
+      "page_number": 1,
+      "raw_unit": null,
+      "raw_value": "PO-2026-0042",
+      "region_id": "po"
+    },
+    {
+      "field": "grade",
+      "id": "grade",
+      "page_number": 1,
+      "raw_unit": null,
+      "raw_value": "TH550",
+      "region_id": "grade"
+    },
+    {
+      "field": "quantity",
+      "id": "mass",
+      "page_number": 1,
+      "raw_unit": "kg",
+      "raw_value": "1.250",
+      "region_id": "mass"
+    }
+  ],
+  "packet_id": "demo-native-0042",
+  "page_images": [
+    {
+      "page_number": 1,
+      "png_sha256": "8b737dd52e60074ad26da5cd377d500f2ea69c3cc552651f4667aff5622f9d6c"
+    }
+  ],
+  "router_document_id": "certificate",
+  "schema_version": "review_packet.v1"
+}

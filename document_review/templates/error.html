@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ error.status }} · Document Review{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block body %}
+<section class="panel error-panel">
+  <span class="status warning">{{ error.status }}</span>
+  <h1>{{ {
+    401: "Sign-in required", 403: "Action unavailable", 404: "Record unavailable",
+    409: "Request conflicts with stored state", 413: "Input exceeds the size limit",
+    422: "Review the submitted input", 503: "Local store unavailable"
+  }.get(error.status, "Request unavailable") }}</h1>
+  <p>{{ error.message }}</p>
+  <p class="code">{{ error.code }}</p>
+  {% if session.get("actor") and request.view_args and request.view_args.get("doc_id") and error.status in [409, 422, 503] %}
+  <a class="button" href="{{ url_for('document', doc_id=request.view_args.doc_id) }}">Open current revision</a>
+  {% else %}
+  <a class="button" href="{{ url_for('queue') if session.get('actor') else url_for('login') }}">
+    {{ "Back to review queue" if session.get('actor') else "Sign in" }}
+  </a>
+  {% endif %}
+</section>
+{% endblock %}

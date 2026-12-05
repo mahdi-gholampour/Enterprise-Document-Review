@@ -1,0 +1,20 @@
+{
+  "created_at_utc": "2026-01-01T00:00:00Z",
+  "documents": [
+    {
+      "extraction_authorized": false,
+      "file_name": "steel-certificate.pdf",
+      "id": "certificate",
+      "page_count": 0,
+      "pages": [],
+      "sha256": "101321745ffb7eb043b3d1921a5d0354eed1cf42f0c69ea2d2edd5d48e3804f4",
+      "source_type": "native",
+      "status": "failed"
+    }
+  ],
+  "run_id": "run-demo-native-0043-corrupt",
+  "schema_version": "1.0",
+  "software_version": "7.4.0",
+  "status": "failed",
+  "synthetic_fixture": true
+}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Review queue · Document Review{% endblock %}
+{% block body %}
+<div class="page-heading">
+  <div>
+    <h1>Review queue</h1>
+    <p class="muted">Steel purchase specification certificates</p>
+  </div>
+  {% if session.actor == operator %}<a class="button secondary" href="#import-packet">Import packet</a>{% endif %}
+</div>
+<div class="queue-layout">
+  <section class="panel queue-panel" aria-label="Certificates">
+    {% if documents %}
+    <ul class="queue-list">
+      {% for doc in documents %}
+      <li>
+        <div>
+          <a class="document-link" href="{{ url_for('document', doc_id=doc.id) }}">{{ doc.file_name }}</a>
+          <div class="muted small">{{ modes[doc.mode] }} · Revision {{ doc.revision }}</div>
+          {% if doc.processing_reasons %}
+            <p class="queue-blocker">{{ doc.processing_reasons|join(" ") }}</p>
+          {% elif doc.status == "REVIEW_REQUIRED" %}
+            <p class="queue-blocker">{{ 3 - doc.confirmed_count }} field{{ "s" if doc.confirmed_count != 2 }} awaiting confirmation</p>
+          {% elif doc.status == "READY_FOR_APPROVAL" %}
+            <p class="queue-blocker">Awaiting quality review</p>
+          {% endif %}
+        </div>
+        <span class="status {{ doc.status|lower }}">{{ statuses[doc.status] }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">No certificates are in the queue. {% if session.actor == operator %}Import a packet to begin.{% endif %}</p>
+    {% endif %}
+  </section>
+  {% if session.actor == operator %}
+  <section class="panel" id="import-packet">
+    <h2>Import packet</h2>
+    <p class="muted small">Use the packet JSON, raw Router Manifest, source PDF and declared page PNGs. The whole request is limited to 16 MiB.</p>
+    <form action="{{ url_for('intake') }}" method="post" enctype="multipart/form-data" class="stack" data-import>
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <label>Packet JSON<input name="packet" type="file" accept=".json,application/json" required></label>
+      <label>Router Manifest<input name="manifest" type="file" accept=".json,application/json" required></label>
+      <label>Source PDF<input name="pdf" type="file" accept=".pdf,application/pdf" required></label>
+      {% for n in range(1, 4) %}
+      <label>Page {{ n }} evidence PNG<input name="page_{{ n }}" type="file" accept=".png,image/png"></label>
+      {% endfor %}
+      <button type="submit">Import for review</button>
+    </form>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

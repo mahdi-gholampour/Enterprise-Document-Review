@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Sign in · Document Review{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block body %}
+<section class="panel">
+  <h1>Sign in</h1>
+  <p class="muted">Use one of the local accounts created during initialization.</p>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>Account<select name="actor" autocomplete="username">
+      <option value="{{ operator }}">Purchase operator</option>
+      <option value="{{ quality }}">Quality reviewer</option>
+    </select></label>
+    <label>Password<input name="password" type="password" maxlength="256" required autocomplete="current-password"></label>
+    <button type="submit">Sign in</button>
+  </form>
+</section>
+{% endblock %}

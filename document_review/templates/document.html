@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+{% block title %}{{ doc.file_name }} · Document Review{% endblock %}
+{% macro action_inputs() %}
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <input type="hidden" name="generation" value="{{ doc.generation }}">
+  <input type="hidden" name="action_key" value="{{ new_action_key() }}">
+{% endmacro %}
+{% macro value_text(value, unit, missing="Missing") -%}
+  {{ value if value is not none else missing }}{% if unit %} {{ unit }}{% endif %}
+{%- endmacro %}
+{% block body %}
+{% set event_names = {"received": "Packet received", "intake_outcome": "Intake outcome", "field_confirmed": "Field confirmed",
+                      "approved": "Quality approved", "reopened": "Revision reopened"} %}
+<a class="back-link" href="{{ url_for('queue') }}">← Review queue</a>
+<div class="page-heading doc-heading">
+  <div>
+    <h1>{{ doc.file_name }}</h1>
+    <p class="muted">{{ modes[doc.mode] }} · Steel purchase specification certificate</p>
+  </div>
+  <div class="state-block">
+    <span class="status {{ doc.status|lower }}">{{ statuses[doc.status] }}</span>
+    <span class="muted small">Revision {{ doc.revision }} · {{ confirmed_count }}/3 confirmed</span>
+  </div>
+</div>
+<a class="button secondary mobile-jump" href="#delivery-title">Fields and delivery</a>
+
+{% if receipt %}
+<div class="notice" role="status">
+  {{ {"confirm": "Field confirmation recorded.", "approve": "Quality approval recorded.", "reopen": "New revision opened."}[receipt.operation] }}
+  Revision {{ receipt.revision }}, generation {{ receipt.generation }}.
+</div>
+{% elif request.args.get("imported") == "1" %}
+<div class="notice" role="status">Packet received. Original input bytes are available under Source files.</div>
+{% endif %}
+
+{% if doc.processing_reasons %}
+<section class="panel blocked" aria-labelledby="block-title">
+  <h2 id="block-title">Processing blocked</h2>
+  <ul>{% for reason in doc.processing_reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+  <p>The packet passed identity and structure checks. This revision is read-only and its export is unavailable.</p>
+</section>
+{% endif %}
+
+<div class="review-layout">
+  <div class="evidence-column">
+    <section class="panel evidence" id="evidence" aria-labelledby="evidence-title" tabindex="-1">
+      <div class="section-heading">
+        <h2 id="evidence-title">Page evidence</h2>
+        {% if pages.values()|selectattr("image_sha256")|list %}
+        <span class="trace">Byte checks passed</span>
+        {% endif %}
+      </div>
+      {% set with_images = pages.values()|selectattr("image_sha256")|list %}
+      {% if with_images %}
+      <label class="region-control">Inspect a region
+        <select id="region-selector" aria-describedby="region-summary">
+          {% for page in with_images %}
+          <option value='[{{ page.number }},null]'>Entire page · {{ page.number }}</option>
+          {% endfor %}
+          {% for region in region_choices %}
+          <option value="{{ region.key }}">Page {{ region.page_number }} · {{ region.id }} · {{ region.class }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      {% for page in with_images %}
+      <figure class="page-figure" data-page="{{ page.number }}" {% if not loop.first %}hidden{% endif %}>
+        <div class="raster">
+          <img src="{{ url_for('page_image', doc_id=doc.id, page=page.number) }}" width="{{ page.raster_width }}"
+               height="{{ page.raster_height }}" alt="Supplied certificate evidence for page {{ page.number }}">
+          <div class="highlight" aria-hidden="true" hidden></div>
+        </div>
+        <figcaption class="muted small">Page {{ page.number }} · {{ page.status }} · {{ page.width|round(2) }} × {{ page.height|round(2) }} pt · Source rotation {{ page.rotation }}°</figcaption>
+        <details class="digests">
+          <summary>Page image digests</summary>
+          <p>Source {{ page.source_type|replace("_", " ") }} · Text layer {{ page.text_layer_status|replace("_", " ") }}</p>
+          <dl>
+            <dt><a href="{{ url_for('attachment', doc_id=doc.id, name='page_' ~ page.number) }}">Supplied PNG</a></dt>
+            <dd class="code">{{ page.image_sha256 }}</dd>
+            <dt>Served PNG</dt><dd class="code">{{ page.served_sha256 }}</dd>
+          </dl>
+        </details>
+      </figure>
+      {% endfor %}
+      <p class="region-summary small" id="region-summary" aria-live="polite">Entire supplied page.</p>
+      {% else %}
+      <p class="muted">There is no raster for this selected document. Inspect the PDF and Manifest attachments.</p>
+      {% endif %}
+      <p class="small muted">{{ image_boundary }}</p>
+    </section>
+    <section class="panel source-files" aria-labelledby="source-title">
+      <h2 id="source-title">Source files</h2>
+      <p class="small muted">Router contract {{ doc.router_schema_version }} · software {{ doc.router_software_version }}</p>
+      <p class="small muted">Run {{ doc.router_run_id }} · Document {{ doc.router_document_id }}</p>
+      <dl>
+        <dt><a href="{{ url_for('attachment', doc_id=doc.id, name='pdf') }}">Original PDF</a></dt>
+        <dd class="code">{{ doc.pdf_sha256 }}</dd>
+        <dt><a href="{{ url_for('attachment', doc_id=doc.id, name='manifest') }}">Raw Router Manifest</a></dt>
+        <dd class="code">{{ doc.manifest_sha256 }}</dd>
+        <dt><a href="{{ url_for('attachment', doc_id=doc.id, name='packet') }}">Original packet JSON</a></dt>
+        <dd class="small muted">{{ doc.packet_id }}</dd>
+        {% for page in pages.values() %}
+        <dt>Page {{ page.number }} strategy</dt>
+        <dd class="code">{{ page.routing_strategy }}</dd>
+        {% endfor %}
+      </dl>
+    </section>
+  </div>
+
+  <div class="fields-column">
+    <section class="panel delivery" aria-labelledby="delivery-title">
+      <h2 id="delivery-title">Quality decision and delivery</h2>
+      {% if doc.status == "APPROVED" %}
+      {% set current = approvals[0] %}
+      <p>{{ current.reason }}</p>
+      <p class="small muted">{{ current.actor }} · <time datetime="{{ current.occurred_at }}">{{ current.occurred_at[:19]|replace("T", " ") }} UTC</time></p>
+      <dl class="delivery-values">
+        {% for field in fields %}
+        <div><dt>{{ field.label }}</dt><dd>{{ value_text(field.confirmation.value, field.confirmation.unit) }}</dd></div>
+        {% endfor %}
+      </dl>
+      <a class="button" href="{{ url_for('export', doc_id=doc.id) }}">Download approved JSON · v{{ doc.revision }}</a>
+      {% if session.actor == operator %}
+      <details class="action-detail">
+        <summary>Reopen approved revision</summary>
+        <form method="post" action="{{ url_for('reopen', doc_id=doc.id) }}" class="stack">
+          {{ action_inputs() }}
+          <label>Reason for reopening<textarea name="reason" minlength="5" maxlength="240" rows="2" required></textarea></label>
+          <button class="secondary" type="submit">Reopen for review</button>
+        </form>
+      </details>
+      {% endif %}
+      {% elif doc.status == "READY_FOR_APPROVAL" %}
+      <p>All three fields have been confirmed. Export becomes available after quality approval.</p>
+      {% if session.actor == quality %}
+      <form method="post" action="{{ url_for('approve', doc_id=doc.id) }}" class="stack">
+        {{ action_inputs() }}
+        <label>Approval reason<textarea name="reason" minlength="5" maxlength="240" rows="2" required></textarea></label>
+        <label class="check"><input type="checkbox" name="attested" value="yes" required>I visually reviewed this certificate and all three field confirmations.</label>
+        <button type="submit">Approve and create export</button>
+      </form>
+      {% endif %}
+      {% elif doc.status == "PROCESSING_FAILED" %}
+      <p class="muted">Export unavailable because processing failed.</p>
+      {% else %}
+      <p class="muted">Current export unavailable. Confirm the three fields in this revision before quality approval.</p>
+      {% endif %}
+    </section>
+
+    {% for field in fields %}
+    <section class="panel field-card" aria-labelledby="title-{{ field.name }}" id="field-{{ field.name }}">
+      <div class="section-heading">
+        <h2 id="title-{{ field.name }}">{{ field.label }}</h2>
+        {% if doc.status == "PROCESSING_FAILED" %}
+        <span class="status processing_failed">Unavailable</span>
+        {% else %}
+        <span class="status {{ 'approved' if field.confirmation else 'pending' }}">{{ "Confirmed" if field.confirmation else "Pending" }}</span>
+        {% endif %}
+      </div>
+      {% if field.confirmation %}
+      <p class="confirmed-value">{{ value_text(field.confirmation.value, field.confirmation.unit) }}</p>
+      <p class="small">Confirmed from page {{ field.confirmation.page_number }} · {{ field.confirmation.region_id }}</p>
+      <button class="quiet inline-action" type="button" data-show-pair='{{ [field.confirmation.page_number, field.confirmation.region_id]|tojson }}'>View confirmed evidence</button>
+      {% elif doc.status != "PROCESSING_FAILED" %}
+      <ul class="small blockers">{% for blocker in field.blockers %}<li>{{ blocker }}</li>{% endfor %}</ul>
+      {% endif %}
+      {% if field.previous %}
+      <p class="small muted">Previous approved value · {{ value_text(field.previous.value, field.previous.unit) }}</p>
+      {% endif %}
+      {% if field.proposals %}
+      <div class="proposals">
+        <h3>Original observations <span class="muted">· {{ modes[doc.mode] }}</span></h3>
+        <ul class="source-observations">
+        {% for item in field.proposals %}
+          <li>
+            <strong>{{ value_text(item.raw_value, item.raw_unit) }}</strong>
+            <span class="small muted">{{ item.id }}{% if item.region %} · Page {{ item.page_number }} · {{ item.region_id }} · {{ item.region.route }}{% endif %}</span>
+            {% if item.reasons %}<span class="small issue">{{ item.reasons|join(" ") }}</span>{% endif %}
+            {% if item.region and pages[item.page_number].image_sha256 %}
+              <button class="quiet inline-action" type="button" data-show-pair='{{ [item.page_number, item.region_id]|tojson }}'>View observation evidence</button>
+            {% endif %}
+          </li>
+        {% endfor %}
+        </ul>
+        {% if field.groups %}
+        <div class="small normalized">
+          {% for (value, unit), ids in field.groups.items() %}
+          <span>Proposed {{ value_text(value, unit) }}{% if ids|length > 1 %} · {{ ids|length }} observations{% endif %}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% if session.actor == operator and doc.status in ["REVIEW_REQUIRED", "READY_FOR_APPROVAL"] %}
+      <details class="action-detail" {% if not field.confirmation %}open{% endif %}>
+        <summary>{{ "Edit confirmation" if field.confirmation else "Confirm or correct field" }}</summary>
+        <form method="post" action="{{ url_for('confirm', doc_id=doc.id) }}" class="stack" data-confirm-form>
+          {{ action_inputs() }}
+          <input type="hidden" name="field" value="{{ field.name }}">
+          <div class="value-controls">
+            <label>Reviewed value<input name="value" maxlength="120" required
+              value="{{ field.suggested.raw_value if field.suggested.raw_value is defined and field.suggested.raw_value is not none else '' }}"></label>
+            {% if field.name == "quantity" %}
+            <label><span id="quantity-unit-label">Unit</span><select name="unit" aria-labelledby="quantity-unit-label" required>
+              <option value="">Choose unit</option>
+              {% for unit in ["kg", "tonne"] %}<option value="{{ unit }}" {% if field.suggested.raw_unit == unit %}selected{% endif %}>{{ unit }}</option>{% endfor %}
+            </select></label>
+            {% endif %}
+          </div>
+          <label>Source observation (optional)
+            <select name="observation_id">
+              <option value="">No observation selected</option>
+              {% for item in field.proposals %}
+              <option value="{{ item.id }}" {% if (field.confirmation and field.confirmation.observation_id == item.id) or
+                (not field.confirmation and not field.previous and field.suggested.id == item.id) %}selected{% endif %}>
+                {{ item.id }} · {{ value_text(item.raw_value, item.raw_unit) }}
+              </option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>Page and region<select name="evidence" required>
+            <option value="">Choose visual evidence</option>
+            {% for region in region_choices if region.eligible %}
+            <option value="{{ region.key }}" {% if field.suggested.page_number == region.page_number and field.suggested.region_id == region.id %}selected{% endif %}>
+              Page {{ region.page_number }} · {{ region.id }} · {{ region.class }} ({{ region.status }})
+            </option>
+            {% endfor %}
+          </select></label>
+          <button type="button" class="quiet inline-action" data-show-selection>Show selected evidence</button>
+          <label>Reason for confirmation or correction<textarea name="reason" rows="2" minlength="5" maxlength="240" required></textarea></label>
+          <label class="check"><input type="checkbox" name="attested" value="yes" required>I visually verified this value against the page evidence.</label>
+          <button type="submit">Confirm {{ field.label|lower }}</button>
+        </form>
+      </details>
+      {% endif %}
+    </section>
+    {% endfor %}
+  </div>
+</div>
+
+<section class="panel history" aria-labelledby="history-title">
+  <h2 id="history-title">Version comparison and history</h2>
+  <p class="small"><strong>Latest action</strong> · {{ event_names[events[0].kind] }} · Revision {{ events[0].revision }}
+    {% if events[0].detail.reason is defined %}· {{ events[0].detail.reason }}{% endif %}</p>
+  <div class="comparison">
+    {% for field in fields %}
+    <article>
+      <h3>{{ field.label }}</h3>
+      <p><span>Original</span> {% for item in field.proposals %}{{ value_text(item.raw_value, item.raw_unit) }}{% if not loop.last %} · {% endif %}{% else %}Missing{% endfor %}</p>
+      <p><span>Previous approved</span> {% if field.previous %}{{ value_text(field.previous.value, field.previous.unit) }}{% else %}Unavailable{% endif %}</p>
+      <p><span>Current</span> {% if field.confirmation %}{{ value_text(field.confirmation.value, field.confirmation.unit) }}{% else %}Pending confirmation{% endif %}</p>
+    </article>
+    {% endfor %}
+  </div>
+  {% for approval in approvals %}
+  <div class="history-approval">
+    <p><strong>{{ "Current approved decision" if approval.revision == doc.revision else "Historical approved decision" }} · v{{ approval.revision }}</strong></p>
+    <p>{{ approval.reason }} <span class="small muted">· {{ approval.actor }} · {{ approval.occurred_at[:19]|replace("T", " ") }} UTC</span></p>
+    <a href="{{ url_for('export', doc_id=doc.id, revision=approval.revision) }}">Download approved JSON v{{ approval.revision }}</a>
+    <p class="code">{{ approval.sha256 }}</p>
+  </div>
+  {% endfor %}
+  <details class="action-detail events">
+    <summary>Audit events · {{ events|length }}</summary>
+    <ol>
+      {% for event in events %}
+      <li>
+        <strong>{{ event_names[event.kind] }}</strong>
+        <span class="small muted">· Revision {{ event.revision }} · {{ event.actor }} · {{ event.occurred_at[:19]|replace("T", " ") }} UTC</span>
+        {% if event.detail.value is defined %}<p>{{ event.detail.field|replace("_", " ") }} · {{ value_text(event.detail.value, event.detail.unit) }}</p>{% endif %}
+        {% if event.detail.mode is defined %}<p>{{ modes[event.detail.mode] }}</p>{% endif %}
+        {% if event.detail.reason is defined %}<p>{{ event.detail.reason }}</p>{% endif %}
+        {% if event.detail.status is defined %}<p>{{ statuses[event.detail.status] }}</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </details>
+</section>
+<script id="regions-data" type="application/json">{{ region_choices|tojson }}</script>
+{% endblock %}
