@@ -5,15 +5,19 @@ from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
 import re
+from struct import unpack_from
+from zlib import crc32
 
 from PIL import Image, UnidentifiedImageError
 
 from .contracts import (
-    PART_LIMITS, PIXEL_LIMIT, PNG_LIMIT, REQUEST_LIMIT, ReviewError, ReviewPacket,
-    RouterDocument, RouterManifest, RouterPage, RouterRegion, digest, parse_contract,
+    PAGE_REGION_LIMIT, PART_LIMITS, PIXEL_LIMIT, PNG_LIMIT, REQUEST_LIMIT, SELECTED_PAGE_LIMIT,
+    ReviewError, ReviewPacket,
+    RouterDocument, RouterManifest, RouterPage, RouterRegion, digest, parse_contract, validate_contract,
 )
 
 PAGE_PART = re.compile(r"page_[1-3]")
+PNG_IHDR_PREFIX = b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR"
 
 
 @dataclass(frozen=True)
@@ -97,7 +101,7 @@ def _clipped_box(region: RouterRegion, page: RouterPage) -> list[float]:
 
 
 def _regions(page: RouterPage) -> dict[str, list[float]]:
-    if len(page.regions) > 250:
+    if len(page.regions) > PAGE_REGION_LIMIT:
         raise ReviewError("region_limit", "Use at most 250 regions on a selected page.")
     _unique([region.id for region in page.regions], "duplicate_region", "region IDs per page")
     _unique(page.extraction_region_ids, "duplicate_extraction", "extraction region references")
@@ -117,12 +121,24 @@ def _regions(page: RouterPage) -> dict[str, list[float]]:
     return boxes
 
 
+def _png_dimensions(raw: bytes) -> tuple[int, int]:
+    # The signature, IHDR length/type, 13-byte body and CRC occupy the first 33 bytes.
+    if len(raw) < 33 or not raw.startswith(PNG_IHDR_PREFIX):
+        raise ReviewError("png_invalid", "A declared page image must start with a complete PNG header.")
+    width, height = unpack_from(">II", raw, 16)
+    if not width or not height or crc32(raw[12:29]) != unpack_from(">I", raw, 29)[0]:
+        raise ReviewError("png_invalid", "A declared page image has an invalid PNG header.")
+    if width * height > PIXEL_LIMIT:
+        raise ReviewError("png_pixels", "Use a PNG with at most 4 megapixels.", 413)
+    return width, height
+
+
 def _raster(raw: bytes, page: RouterPage) -> Raster:
+    width, height = _png_dimensions(raw)
     try:
         with Image.open(BytesIO(raw), formats=["PNG"]) as image:
-            width, height = image.size
-            if width <= 0 or height <= 0 or width * height > PIXEL_LIMIT:
-                raise ReviewError("png_pixels", "Use a PNG with at most 4 megapixels.", 413)
+            if image.size != (width, height):
+                raise ReviewError("png_invalid", "The decoded image does not match the PNG header.")
             if image.n_frames != 1 or getattr(image, "is_animated", False):
                 raise ReviewError("png_frames", "Use a single-frame PNG.")
             image.verify()
@@ -159,12 +175,15 @@ def validate_intake(parts: dict[str, bytes]) -> ValidatedIntake:
         raise ReviewError("manifest_digest", "The supplied Manifest does not match the packet digest.")
     manifest = parse_contract(parts["manifest"], RouterManifest, "manifest")
     _unique([doc.id for doc in manifest.documents], "duplicate_document", "Router document IDs")
-    selected = next((doc for doc in manifest.documents if doc.id == packet.router_document_id), None)
-    if selected is None or selected.sha256 == "0" * 64 or selected.sha256 != digest(parts["pdf"]):
+    entry = next((doc for doc in manifest.documents if doc.id == packet.router_document_id), None)
+    if entry is None:
+        raise ReviewError("pdf_identity", "The selected Router entry must identify the supplied PDF by a matching SHA-256.")
+    selected = validate_contract({"id": entry.id, **(entry.model_extra or {})}, RouterDocument, "manifest")
+    if selected.sha256 == "0" * 64 or selected.sha256 != digest(parts["pdf"]):
         raise ReviewError("pdf_identity", "The selected Router entry must identify the supplied PDF by a matching SHA-256.")
     if not parts["pdf"].startswith(b"%PDF-"):
         raise ReviewError("pdf_format", "Use PDF bytes beginning with a PDF header.")
-    if selected.page_count != len(selected.pages) or selected.page_count > 3 or (
+    if selected.page_count != len(selected.pages) or selected.page_count > SELECTED_PAGE_LIMIT or (
         selected.page_count == 0 and selected.status != "failed"
     ):
         raise ReviewError("page_count", "The selected document must have a consistent page count of at most three.")

@@ -17,7 +17,8 @@
           "type": "string"
         },
         "page_count": {
-          "ge": 0,
+          "maximum": 3,
+          "minimum": 0,
           "title": "Page Count",
           "type": "integer",
           "x-json-token": "integer"
@@ -26,6 +27,7 @@
           "items": {
             "$ref": "#/$defs/RouterPage"
           },
+          "maxItems": 3,
           "title": "Pages",
           "type": "array"
         },
@@ -70,6 +72,22 @@
       "title": "RouterDocument",
       "type": "object"
     },
+    "RouterDocumentIdentity": {
+      "additionalProperties": true,
+      "description": "Run-wide document identity with opaque details until selection.",
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "RouterDocumentIdentity",
+      "type": "object"
+    },
     "RouterPage": {
       "properties": {
         "content_type": {
@@ -97,19 +115,19 @@
           "type": "array"
         },
         "height_pt": {
-          "gt": 0,
-          "le": 2000,
+          "exclusiveMinimum": 0,
+          "maximum": 2000,
           "title": "Height Pt",
           "type": "number"
         },
         "page_index": {
-          "ge": 0,
+          "minimum": 0,
           "title": "Page Index",
           "type": "integer",
           "x-json-token": "integer"
         },
         "page_number": {
-          "gt": 0,
+          "exclusiveMinimum": 0,
           "title": "Page Number",
           "type": "integer",
           "x-json-token": "integer"
@@ -118,6 +136,7 @@
           "items": {
             "$ref": "#/$defs/RouterRegion"
           },
+          "maxItems": 250,
           "title": "Regions",
           "type": "array"
         },
@@ -133,13 +152,7 @@
           "x-json-token": "integer"
         },
         "routing_strategy": {
-          "enum": [
-            "native_text_extraction",
-            "ocr_text_extraction",
-            "table_extraction",
-            "skip_non_target",
-            "review_required"
-          ],
+          "description": "Required page strategy metadata. Region routes use a separate enum.",
           "title": "Routing Strategy",
           "type": "string"
         },
@@ -176,8 +189,8 @@
           "type": "string"
         },
         "width_pt": {
-          "gt": 0,
-          "le": 2000,
+          "exclusiveMinimum": 0,
+          "maximum": 2000,
           "title": "Width Pt",
           "type": "number"
         }
@@ -285,7 +298,7 @@
   },
   "$id": "./router_manifest.v1.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "Projection of consumed Router RunManifest fields. Raw Manifest bytes are preserved. The selected PDF is matched by SHA-256. The supplier provides a raster from the same PDF bytes, zero-based page index and displayed CropBox. Hash checks identify the supplied and served byte sequences. The reviewer checks the visible evidence and can inspect the original PDF attachment. Image authenticity is unverified. The independent Work audit compares the PDF, unmodified Manifest, raster and overlay.",
+  "description": "Run envelope and unique document identities are validated run-wide. The separate packet ID selects the document evaluated against the selected-document definition and its page, region and geometry limits. Raw Manifest bytes are preserved. The selected PDF is matched by SHA-256. The supplier provides a raster from the same PDF bytes, zero-based page index and displayed CropBox. Hash checks identify the supplied and served byte sequences. The reviewer checks the visible evidence and can inspect the original PDF attachment. Image authenticity is unverified. The independent Work audit compares the PDF, unmodified Manifest, raster and overlay.",
   "properties": {
     "created_at_utc": {
       "format": "date-time",
@@ -294,11 +307,16 @@
     },
     "documents": {
       "items": {
-        "$ref": "#/$defs/RouterDocument"
+        "$ref": "#/$defs/RouterDocumentIdentity"
       },
       "minItems": 1,
       "title": "Documents",
-      "type": "array"
+      "type": "array",
+      "x-selected-document": {
+        "$ref": "#/$defs/RouterDocument",
+        "id_from": "review_packet.v1.json#/properties/router_document_id"
+      },
+      "x-unique-by": "id"
     },
     "run_id": {
       "minLength": 1,

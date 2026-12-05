@@ -79,7 +79,7 @@
             }
           ],
           "rotation": 0,
-          "routing_strategy": "table_extraction",
+          "routing_strategy": "auto",
           "source_type": "native",
           "status": "ok",
           "text_layer_status": "usable",

@@ -198,7 +198,7 @@ def make_packet(variant="native", *, serial=42, grade="TH550", mass="1.250", blo
         "pages": [] if blocked else [{
             "page_index": 0, "page_number": 1, "status": "ok", "source_type": source_type,
             "text_layer_status": "hidden_ocr" if variant == "scanned" else "usable",
-            "content_type": "mixed", "routing_strategy": "table_extraction",
+            "content_type": "mixed", "routing_strategy": "auto",
             "width_pt": 650, "height_pt": 500, "rotation": 90 if variant == "rotated" else 0,
             "coordinate_space": SPACE, "regions": regions, "extraction_region_ids": list(boxes),
         }],

@@ -98,6 +98,10 @@
         <dd class="code">{{ doc.manifest_sha256 }}</dd>
         <dt><a href="{{ url_for('attachment', doc_id=doc.id, name='packet') }}">Original packet JSON</a></dt>
         <dd class="small muted">{{ doc.packet_id }}</dd>
+        {% for page in pages.values() %}
+        <dt>Page {{ page.number }} strategy</dt>
+        <dd class="code">{{ page.routing_strategy }}</dd>
+        {% endfor %}
       </dl>
     </section>
   </div>

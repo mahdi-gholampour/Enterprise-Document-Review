@@ -47,11 +47,19 @@ def test_original_schemas_are_reproducible(tmp_path):
     manifest, packet, approved = schemas.values()
     assert "additionalProperties" not in manifest
     assert packet["additionalProperties"] is approved["additionalProperties"] is False
+    documents = manifest["properties"]["documents"]
+    assert documents["items"] == {"$ref": "#/$defs/RouterDocumentIdentity"}
+    assert documents["x-unique-by"] == "id"
+    assert documents["x-selected-document"]["$ref"] == "#/$defs/RouterDocument"
     page = manifest["$defs"]["RouterPage"]["properties"]
     assert page["page_index"]["type"] == "integer"
     assert page["page_index"]["x-json-token"] == "integer"
     assert page["rotation"]["x-json-token"] == "integer"
     assert page["width_pt"]["type"] == "number"
+    assert page["width_pt"]["maximum"] == 2000
+    assert page["routing_strategy"]["type"] == "string" and "enum" not in page["routing_strategy"]
+    assert manifest["$defs"]["RouterDocument"]["properties"]["pages"]["maxItems"] == 3
+    assert page["regions"]["maxItems"] == 250
     assert manifest["$defs"]["RouterRegion"]["properties"]["extraction_authorized"]["type"] == "boolean"
 
 
@@ -106,7 +114,7 @@ def test_rotation_selection_remains_displayed_and_same_basename_is_distinct(loca
     ("page_index", False), ("page_number", "1"), ("page_number", 1.0),
     ("width_pt", True), ("height_pt", "500"), ("width_pt", None), ("width_pt", 2001),
     ("rotation", False), ("rotation", 90.0), ("rotation", 45),
-    ("extraction_authorized", 1), ("source_type", "imagined"), ("routing_strategy", "imagined"),
+    ("extraction_authorized", 1), ("source_type", "imagined"),
     ("coordinate_space", "different"), ("text_layer_status", "imagined"), ("content_type", "imagined"),
     ("bbox", [True, 0, 10, 10]), ("bbox", ["0", 0, 10, 10]), ("bbox", [0, None, 10, 10]),
     ("bbox", [-1, 0, 10, 10]), ("bbox", [0, 0, 10, 501.01]), ("bbox", [650, 5, 651, 10]),
@@ -246,10 +254,14 @@ def test_bad_png_frame_decode_and_pixel_limit(parts, signed_in, local_state):
     frames[0].save(animated, "PNG", save_all=True, append_images=frames[1:], duration=100)
     large = BytesIO()
     Image.new("1", (2200, 2000)).save(large, "PNG")
-    for payload, expected in [(animated.getvalue(), 422), (large.getvalue(), 413), (b"not a png", 422)]:
+    for payload, expected, code in [
+        (animated.getvalue(), 422, b"png_frames"), (large.getvalue(), 413, b"png_pixels"),
+        (b"not a png", 422, b"png_invalid"),
+    ]:
         parts["page_1"] = payload
         repack(parts, lambda p, m, d: p["page_images"][0].update(png_sha256=digest(payload)))
-        assert post_packet(client, token, parts).status_code == expected
+        response = post_packet(client, token, parts)
+        assert response.status_code == expected and code in response.data
         assert all(value == 0 for value in counts(store).values())
 
 

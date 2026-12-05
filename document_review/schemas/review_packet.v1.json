@@ -22,7 +22,7 @@
         "page_number": {
           "anyOf": [
             {
-              "gt": 0,
+              "exclusiveMinimum": 0,
               "type": "integer",
               "x-json-token": "integer"
             },
@@ -86,7 +86,7 @@
       "additionalProperties": false,
       "properties": {
         "page_number": {
-          "gt": 0,
+          "exclusiveMinimum": 0,
           "title": "Page Number",
           "type": "integer",
           "x-json-token": "integer"

@@ -18,6 +18,8 @@ PACKET_LIMIT = 128 * 1024
 PNG_LIMIT = 2 * 1024**2
 REQUEST_LIMIT = 16 * 1024**2
 PIXEL_LIMIT = 4_000_000
+SELECTED_PAGE_LIMIT = 3
+PAGE_REGION_LIMIT = 250
 COORDINATE_SPACE = "displayed_cropbox_top_left_pdf_points"
 FIELDS = {
     "purchase_order_id": "Purchase order ID",
@@ -98,10 +100,12 @@ Digest = Annotated[str, Field(min_length=64, max_length=64, pattern=r"^[a-f0-9]{
 SourceString = Annotated[str, Field(min_length=1), AfterValidator(clean_text)]
 RawText = Annotated[str, Field(max_length=120, pattern=r"^[^\x00-\x1F\x7F-\x9F]*$"), AfterValidator(clean_text)]
 UtcTime = Annotated[str, Field(json_schema_extra={"format": "date-time"}), AfterValidator(utc_timestamp)]
-Integer = Annotated[int, BeforeValidator(integer_token), Field(json_schema_extra={"x-json-token": "integer"})]
-PositiveInteger = Annotated[Integer, Field(gt=0)]
+PositiveInteger = Annotated[int, Field(gt=0, json_schema_extra={"x-json-token": "integer"}),
+                            BeforeValidator(integer_token)]
+NonnegativeInteger = Annotated[int, Field(ge=0, json_schema_extra={"x-json-token": "integer"}),
+                               BeforeValidator(integer_token)]
 Number = Annotated[float, BeforeValidator(finite_number)]
-PageDimension = Annotated[Number, Field(gt=0, le=2000)]
+PageDimension = Annotated[float, Field(gt=0, le=2000), BeforeValidator(finite_number)]
 Box = Annotated[list[Number], BeforeValidator(bbox_length), Field(min_length=4, max_length=4)]
 Rotation = Annotated[Literal[0, 90, 180, 270], BeforeValidator(integer_token),
                      Field(json_schema_extra={"x-json-token": "integer"})]
@@ -139,41 +143,51 @@ class RouterRegion(Projection):
 
 
 class RouterPage(Projection):
-    page_index: Annotated[Integer, Field(ge=0)]
+    page_index: NonnegativeInteger
     page_number: PositiveInteger
     status: SourceStatus
     source_type: SourceType
     text_layer_status: LayerStatus
     content_type: ContentType
-    routing_strategy: Route
+    routing_strategy: Annotated[str, AfterValidator(clean_text)] = Field(
+        description="Required page strategy metadata. Region routes use a separate enum."
+    )
     width_pt: PageDimension
     height_pt: PageDimension
     rotation: Rotation
     coordinate_space: Space
-    regions: list[RouterRegion]
+    regions: Annotated[list[RouterRegion], Field(json_schema_extra={"maxItems": PAGE_REGION_LIMIT})]
     extraction_region_ids: list[SourceString]
 
 
-class RouterDocument(Projection):
+class RouterDocumentIdentity(Contract):
+    """Run-wide document identity with opaque details until selection."""
+
+    model_config = ConfigDict(extra="allow")
     id: SourceString
+
+
+class RouterDocument(RouterDocumentIdentity):
+    model_config = ConfigDict(extra="ignore")
+
     file_name: SourceString
     sha256: Digest
-    page_count: Annotated[Integer, Field(ge=0)]
+    page_count: Annotated[NonnegativeInteger, Field(json_schema_extra={"maximum": SELECTED_PAGE_LIMIT})]
     status: SourceStatus
     source_type: SourceType
     extraction_authorized: bool
-    pages: list[RouterPage]
+    pages: Annotated[list[RouterPage], Field(json_schema_extra={"maxItems": SELECTED_PAGE_LIMIT})]
 
 
 class RouterManifest(Projection):
-    """Consumed RunManifest fields. The original bytes retain all other fields."""
+    """RunManifest envelope and run-wide document identities."""
 
     schema_version: Literal["1.0"]
     run_id: SourceString
     software_version: SourceString
     created_at_utc: UtcTime
     status: SourceStatus
-    documents: Annotated[list[RouterDocument], Field(min_length=1)]
+    documents: Annotated[list[RouterDocumentIdentity], Field(min_length=1, json_schema_extra={"x-unique-by": "id"})]
 
 
 class PageImage(Contract):
@@ -196,7 +210,7 @@ class ReviewPacket(Contract):
     mode: Mode
     router_document_id: SourceString
     manifest_sha256: Digest
-    page_images: Annotated[list[PageImage], Field(max_length=3)]
+    page_images: Annotated[list[PageImage], Field(max_length=SELECTED_PAGE_LIMIT)]
     observations: Annotated[list[Observation], Field(max_length=30)]
 
 
@@ -241,7 +255,10 @@ class ApprovedGrade(Contract):
 
 
 class ApprovedQuantity(Contract):
-    value: Annotated[str, Field(pattern=r"^(?:0|[1-9][0-9]{0,8})\.[0-9]{3}$")]
+    value: Annotated[str, Field(
+        pattern=r"^(?:[1-9][0-9]{0,8}\.[0-9]{3}|0\.(?:[1-9][0-9]{2}|0[1-9][0-9]|00[1-9]))$",
+        json_schema_extra={"not": {"pattern": "[^0-9.]"}},
+    )]
     unit: Literal["kg"]
     evidence: Evidence
 
@@ -265,8 +282,10 @@ class ApprovedDocument(Contract):
 
 SCHEMAS = {
     "router_manifest.v1.json": (RouterManifest,
-        "Projection of consumed Router RunManifest fields. Raw Manifest bytes are preserved. "
-        "The selected PDF is matched by SHA-256. " + IMAGE_BOUNDARY),
+        "Run envelope and unique document identities are validated run-wide. The separate "
+        "packet ID selects the document evaluated against the selected-document definition and "
+        "its page, region and geometry limits. Raw Manifest bytes are preserved. The selected "
+        "PDF is matched by SHA-256. " + IMAGE_BOUNDARY),
     "review_packet.v1.json": (ReviewPacket,
         "Manifest, PDF and supplied PNGs are verified against their declared digests. "
         + IMAGE_BOUNDARY),
@@ -278,10 +297,19 @@ SCHEMAS = {
 
 def write_schemas(directory: Path) -> None:
     for name, (model, description) in SCHEMAS.items():
+        projection = model.model_json_schema()
+        if model is RouterManifest:
+            selected = RouterDocument.model_json_schema()
+            projection["$defs"].update(selected.pop("$defs"))
+            projection["$defs"]["RouterDocument"] = selected
+            projection["properties"]["documents"]["x-selected-document"] = {
+                "id_from": "review_packet.v1.json#/properties/router_document_id",
+                "$ref": "#/$defs/RouterDocument",
+            }
         schema = {
             "$schema": "https://json-schema.org/draft/2020-12/schema",
             "$id": "./" + name,
-            **model.model_json_schema(),
+            **projection,
             "description": description,
         }
         (directory / name).write_bytes(json_bytes(schema))
@@ -306,6 +334,10 @@ def parse_contract(payload: bytes, model: type[Contract], label: str):
                            parse_float=_finite_float, parse_constant=_finite_float)
     except (ValueError, RecursionError):
         raise ReviewError(f"{label}_json", "Use UTF-8 JSON with unique keys and finite numbers.") from None
+    return validate_contract(value, model, label)
+
+
+def validate_contract(value, model: type[Contract], label: str):
     try:
         return model.model_validate(value)
     except ValidationError as error:
