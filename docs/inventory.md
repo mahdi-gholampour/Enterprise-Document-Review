@@ -6,7 +6,7 @@ The Linux x86_64 and Python 3.12 wheel and source artifact URLs and hashes are i
 |---|---|---|---|
 | [Flask](https://pypi.org/project/Flask/3.1.2/) | 3.1.2 | BSD-3-Clause, `LICENSE.txt` | HTTP and sessions |
 | [Pydantic](https://pypi.org/project/pydantic/2.12.5/) | 2.12.5 | MIT, `LICENSE` | Contract validation and schemas |
-| [Pillow](https://pypi.org/project/Pillow/11.3.0/) | 11.3.0 | MIT-CMU, `LICENSE` and wheel notices | Runtime PNG decode and serve, development fixture draw |
+| [Pillow](https://pypi.org/project/Pillow/13.0.0/#files) | 13.0.0 | MIT-CMU per wheel metadata, with Pillow and bundled third-party notices in `pillow-13.0.0.dist-info/licenses/LICENSE` | Runtime PNG decode and serve, development fixture draw |
 | [Werkzeug](https://pypi.org/project/Werkzeug/3.1.9/) | 3.1.9 | BSD-3-Clause, `LICENSE.txt` | Flask HTTP and password hashing |
 | [Jinja2](https://pypi.org/project/Jinja2/3.1.6/) | 3.1.6 | BSD-3-Clause, `LICENSE.txt` | Flask templates |
 | [MarkupSafe](https://pypi.org/project/MarkupSafe/3.0.4/) | 3.0.4 | BSD-3-Clause, `LICENSE.txt` | Template escaping |

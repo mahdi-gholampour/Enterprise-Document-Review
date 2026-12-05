@@ -5,7 +5,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "Flask==3.1.2",
     "pydantic==2.12.5",
-    "Pillow==11.3.0",
+    "Pillow==13.0.0",
 ]
 
 [project.optional-dependencies]

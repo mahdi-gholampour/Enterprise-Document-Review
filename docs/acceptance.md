@@ -1,8 +1,25 @@
 # Acceptance results
 
+## X3 dependency verification
+
+The Pillow security update starts at `0a626fc5c9ffaa610820d4784b04449a9318d902`. Work independently passed X1, X2, X4, E and J on that candidate and will repeat J on the final head.
+
+The existing offline cache lacked the Pillow 13.0.0 artifacts. After verifying the Work-supplied bootstrap checksum, the task seeded its existing uv cache and kept runtime networking disabled. With uv 0.9.21 on CPython 3.12.14 and Linux x86_64, `uv lock --offline --upgrade-package pillow`, `uv sync --offline --locked --extra dev` and `uv pip check --python .venv/bin/python` all exited 0. The installed distribution and Python import both reported Pillow 13.0.0.
+
+The [lock](../uv.lock) retains the official PyPI registry and Linux x86_64/Python 3.12 artifact coverage. The CPython manylinux wheel's SHA-256 is `42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca`. Parsed lock comparison confirmed that all 22 other third-party package records are identical to the starting commit. [Pillow distribution files](https://pypi.org/project/Pillow/13.0.0/#files) · [Release notes](https://pillow.readthedocs.io/en/stable/releasenotes/13.0.0.html) · [Security advisory](https://github.com/advisories/GHSA-5xm2-6676-qcp9)
+
+Regeneration under the locked Pillow 13.0.0 environment matched all seven tracked success and blocked fixture files byte for byte. The PDF, Manifest and PNG digests referenced by the evidence and approved sample also matched. [Fixture and evidence provenance](evidence/README.md)
+
+| Command | Passed | Failed | Skipped | Time |
+|---|---:|---:|---:|---:|
+| `uv run --no-sync pytest -q -m 'not browser'` | 129 | 0 | 0 | 35.64 s |
+| `uv run --no-sync pytest -q -m browser` | 4 | 0 | 0 | 10.19 s |
+
+Both commands exited 0 on 5 December 2026. The Chromium suite used `/usr/bin/chromium`, Debian Chromium 156.0.8078.79, at 1440 × 900 and 390 × 844. Benign PNG controls confirmed that the image-size cap rejects an oversized static PNG with 413 before opening the decoder. Invalid and short headers were rejected before opening, a normal animated PNG was rejected, and an image at the pixel limit retained its supplied bytes and digest with metadata stripped from the served copy.
+
 ## Correction verification
 
-The audited head was `ad296c862cbbce44273966cd99826680a9266f70` and Work recorded it as FAIL. The evidence below covers the scoped corrections on synthetic inputs. Work's independent Router rerun and the Pillow dependency upgrade are still pending.
+Work recorded the original audit at `ad296c862cbbce44273966cd99826680a9266f70` as FAIL. The results in this section record the ensuing synthetic correction run on the prior Pillow 11.3.0 lock.
 
 On 5 December 2026 a clean worktree ran `bash scripts/setup.sh --offline` with uv 0.9.21 and the existing lock, SHA-256 `69f19375cbbd04608d2096206981a1372769c779d80a89bbbdc677daab78670c`. Both locked sync and dependency consistency exited 0 on Debian 13 Linux x86_64, CPython 3.12.14 and SQLite 3.53.1. The resolved binary was `/usr/bin/chromium`, Debian Chromium 156.0.8078.79, used through `CHROMIUM_EXECUTABLE` because managed Chromium was unavailable locally. `uv run --no-sync pytest -q --durations=6` exited 0 with **133 passed, 0 failed** in 47.34 seconds. This includes 129 regression checks and four real Chromium checks at 1440 × 900 and 390 × 844. The browser checks observed no external requests. Schema regeneration and fixture regeneration agreed byte for byte with the checkout. The updated raw digests are recorded alongside the [browser evidence](evidence/README.md).
 
@@ -10,7 +27,7 @@ On 5 December 2026 a clean worktree ran `bash scripts/setup.sh --offline` with u
 |---|---|
 | X1 | Multipart HTTP and the installed CLI imported `auto` and a second string profile label. The original PDF, Manifest and PNG matched their authenticated attachments and the stored page strategy and region route matched the source. Matching-digest corrupt selections with a failed `auto` page stayed read-only, with their original attachments and current export 409. Unknown region routes, missing or non-string page strategies and invalid geometry returned 422 with zero writes. |
 | X2 | The synthetic 612 × 792 pt selection imported from a partial run with a 2,400 × 540 pt same-name sibling and a failed sibling. Selecting the wider PDF returned 422. The suite checked inclusive 2,000 pt and rejected over-limit geometry, bad page index/count, duplicate IDs, wrong hashes and the selected zero sentinel with a healthy sibling present. A CropBox/raster mismatch returned a controlled 422. |
-| X3 | A valid oversized static PNG returned 413 before `Image.open`. Short and invalid headers bypassed the decoder. A tiny ordinary APNG was rejected and a 4,000,000-pixel static PNG kept its raw bytes, digest and dimensions and stripped display metadata. The unchanged lock still installs Pillow 11.3.0. The isolated `uv lock --offline --upgrade-package pillow` probe for Pillow 13.0.0 exited 1 because the compatible wheel and resolver metadata were unavailable from the preloaded cache. Work must preload the Python 3.12 Linux x86_64 Pillow 13.0.0 wheel and resolver metadata during the approved setup phase, then regenerate the lock and repeat verification. The PNG preflight is present and the dependency advisory remains open. |
+| X3 | A valid oversized static PNG returned 413 before `Image.open`. Short and invalid headers bypassed the decoder. A tiny ordinary APNG was rejected, and a 4,000,000-pixel static PNG kept its raw bytes, digest and dimensions and stripped display metadata. The prior task cache blocked the dependency upgrade at that stage. [Pillow 13.0.0 verification](#x3-dependency-verification) |
 | X4 | The model and the published Draft 2020-12 schema rejected `0.000` and accepted `0.001`, `1250.000`, `2375.000` and `999999999.999`. The independent jsonschema 4.26.0 validation also checked the selected-document schema reference and the positive range and precision. Historical approved JSON bytes and the strong ETag stayed identical through reopen and reapproval. |
 
 The app-owned native letter fixture has its own bordered table, caption and authored synthetic human-transcription values. It delivered `PO-2026-0061`, `QA670` and `1875.000 kg`, returned 409 for current during reopen, then delivered revision 2 while preserving revision 1 bytes and ETag. The separate, compatible unrelated-raster control still passed when its new SHA-256 was declared. Its UI identified image authenticity as unverified, retained the distinct visual attestation and exposed the authenticated original-PDF attachment. Work's [J procedure](architecture.md#independent-work-interoperability) covers the independent Router holdout.
@@ -32,7 +49,7 @@ Tested on 5 December 2026 from a clean Git worktree on Debian 13 Linux x86_64, C
 | G | Exact intake and normalized action replays returned original receipts after later changes. Key/content conflicts and stale generations returned 409. Two actions racing on a generation committed one mutation. Injected intake, confirmation, approval and reopen failures rolled back fully and successful retries persisted. |
 | H | Unauthorized reads returned 401. Wrong-role and missing-CSRF requests returned 403. Executable-looking input was escaped. Authenticated downloads used attachment responses and verified digests. |
 | I | Chromium at 1440 × 900 and 390 × 844 completed multipart import, visual correction, approval and download, blocked export and reopen. Keyboard focus reached the evidence, the overlay aligned and the page stayed within each viewport width. |
-| J | Work's independent Router audit is pending. The [procedure](architecture.md#independent-work-interoperability) defines the pinned source, reproductions, provenance checks and controls. These results exercise the synthetic contract. |
+| J | The original synthetic run left J for Work's separate audit. Work passed J on the corrected candidate and will repeat it on the final head. [Independent Router procedure](architecture.md#independent-work-interoperability) |
 
 The 30-packet run covered ten native, ten scanned and ten rotated layouts. It checked 26 approvals, two matching-digest corrupt PDFs and two partial cases. It compared independent authored values, pixel rectangles and blocked reasons. The mass check independently moved three decimal places from tonne to kg. This run took 2.75 seconds in the suite above.
 
