@@ -6,7 +6,7 @@ A local reviewer for steel purchase specification certificates. A purchase opera
 
 ## Run locally
 
-Linux x86_64, Python 3.12, uv 0.9.21 and Chromium are required for the full check. Work provisions uv and its package cache before a network-isolated task. Exports from that setup shell need to be set again in the task shell.
+The independently verified setup uses Linux x86_64 with glibc 2.28 or later, CPython 3.12, uv 0.9.21 and Chromium. The locked Pillow 13.0.0 x86-64 wheel has manylinux glibc 2.27 and 2.28 tags. Other native platforms were outside the release verification. Work provisions uv and its package cache before a network-isolated task. Exports from that setup shell need to be set again in the task shell.
 
 ```bash
 export TZ=UTC PYTHONUTF8=1 UV_PYTHON_DOWNLOADS=never
@@ -50,8 +50,8 @@ The tests prefer an installed Playwright-managed Chromium. The browser suite fai
 
 ## Evidence and scope
 
-The original synthetic PDF and PNG are generated from one authored layout. The successful fixture has a native bordered table and caption. The other recipes cover a scanned-like PDF with hidden text, a rotated CropBox and failed or partial processing. Router Manifest examples are synthetic projections of the v1 contract. [The independent interoperability procedure](docs/architecture.md#independent-work-interoperability) is for Work's separate run.
+The original synthetic PDF and PNG are generated from one authored layout. The successful fixture has a native bordered table and caption. The other recipes cover a scanned-like PDF with hidden text, a rotated CropBox and failed or partial processing. The checked-in Manifest examples use synthetic projections of the v1 contract. The [independent Router interoperability result](docs/acceptance.md#independent-release-verification) records the real private Router test on synthetic inputs.
 
 For external evidence, the supplier renders the raster from the same PDF bytes, the zero-based page index and the displayed CropBox. The app checks packet digests, PDF identity, PNG decoding and dimensions. Each original and served PNG digest identifies a byte sequence. Image authenticity is unverified. Reviewers attest to visual verification and can inspect the original PDF through the authenticated attachment. The independent Work audit compares the PDF, unmodified Manifest, raster and overlay geometry together.
 
-The two local roles share one SQLite store. Password hashes and the session signing key live in the initialized local directory. Sessions expire after 30 minutes and sign-out clears the browser session. Keep the data directory owner-only, and close the loopback server when finished. Local filesystem access includes access to the data. Use a disposable demo directory for unfamiliar inputs. The app keeps PDF bytes as attachments and runs no PDF parser, OCR, Router, retrieval, model, integration or external asset request. The [inventory](docs/inventory.md) records dependency and asset notices. Application licensing and any publication decision are assigned to Work.
+The two local roles share one SQLite store. Password hashes and the session signing key live in the initialized local directory. Sessions expire after 30 minutes and sign-out clears the browser session. Keep the data directory owner-only, and close the loopback server when finished. Local filesystem access includes access to the data. Use a disposable demo directory for unfamiliar inputs. The app keeps PDF bytes as attachments and runs no PDF parser, OCR, Router, retrieval, model, integration or external asset request. The [inventory](docs/inventory.md) records dependency and asset notices. The application source is publicly inspectable. No new application license is granted in this repository.
